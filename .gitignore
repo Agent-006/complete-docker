@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+.env
+
+# If you want to ignore all yaml files (like docker-compose.yaml) use the asterisk
+*.yaml
+*.yml
+
+# Note: It's best practice to NOT ignore .gitignore and README.md, so I removed them!

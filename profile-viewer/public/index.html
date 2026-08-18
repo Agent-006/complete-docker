@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Viewer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+
+    <div class="card">
+        <img id="avatar-img" src="https://i.pravatar.cc/300?img=11" alt="Profile" class="profile-img">
+        
+        <!-- View Mode -->
+        <div id="view-mode">
+            <h1 id="display-name">Loading...</h1>
+            <h2 id="display-title">Loading...</h2>
+            <p id="display-desc">Loading...</p>
+            <div class="btn-container">
+                <button onclick="toggleEdit()">Edit Profile</button>
+            </div>
+        </div>
+
+        <!-- Edit Mode -->
+        <div id="edit-mode" class="hidden">
+            <input type="text" id="input-name" placeholder="Name">
+            <input type="text" id="input-title" placeholder="Title">
+            <textarea id="input-desc" placeholder="Description"></textarea>
+            <div class="btn-container">
+                <button onclick="saveProfile()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Fetch profile data on load
+        async function loadProfile() {
+            try {
+                const res = await fetch('/api/profile');
+                const data = await res.json();
+                
+                document.getElementById('display-name').textContent = data.name;
+                document.getElementById('display-title').textContent = data.title;
+                document.getElementById('display-desc').textContent = data.description;
+                
+                document.getElementById('input-name').value = data.name;
+                document.getElementById('input-title').value = data.title;
+                document.getElementById('input-desc').value = data.description;
+            } catch (err) {
+                console.error("Failed to load profile:", err);
+            }
+        }
+
+        function toggleEdit() {
+            document.getElementById('view-mode').classList.add('hidden');
+            document.getElementById('edit-mode').classList.remove('hidden');
+        }
+
+        async function saveProfile() {
+            const newData = {
+                name: document.getElementById('input-name').value,
+                title: document.getElementById('input-title').value,
+                description: document.getElementById('input-desc').value,
+            };
+
+            try {
+                await fetch('/api/profile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newData)
+                });
+                
+                // Update display
+                document.getElementById('display-name').textContent = newData.name;
+                document.getElementById('display-title').textContent = newData.title;
+                document.getElementById('display-desc').textContent = newData.description;
+                
+                // Toggle back to view
+                document.getElementById('edit-mode').classList.add('hidden');
+                document.getElementById('view-mode').classList.remove('hidden');
+            } catch (err) {
+                console.error("Failed to save profile:", err);
+            }
+        }
+
+        loadProfile();
+    </script>
+</body>
+</html>
